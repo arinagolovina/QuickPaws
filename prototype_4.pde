@@ -42,7 +42,7 @@ float treeX = 300;//Дерево
 float boxX = 800; //Коробки
 float dryerX = 1200; //Сушилка
 float coneX = 1600; //Конусы
-float speed = 1;
+float speed = 1; // Скорость препятствий
 
 //Бонус
 float bonusX = 525;
