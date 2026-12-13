@@ -18,7 +18,6 @@ int baseH = 300;
 float HeroX = 75;
 float HeroY = 242;
 float HeroSize = 30; 
-//HeroBottom = HeroY + HeroSize / 2 242 + 15
 float HeroSpeed = 5;
 float HeroYSpeed = 0;
 
