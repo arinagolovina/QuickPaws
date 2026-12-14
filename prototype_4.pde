@@ -18,6 +18,7 @@ int baseH = 300;
 float HeroX = 75;
 float HeroY = 242;
 float HeroSize = 30; 
+//HeroBottom = HeroY + HeroSize / 2 242 + 15
 float HeroSpeed = 5;
 float HeroYSpeed = 0;
 
@@ -42,7 +43,7 @@ float treeX = 300;//Дерево
 float boxX = 800; //Коробки
 float dryerX = 1200; //Сушилка
 float coneX = 1600; //Конусы
-float speed = 1; // Скорость препятствий
+float speed = 1;
 
 //Бонус
 float bonusX = 525;
@@ -115,6 +116,11 @@ int nextModeScore = 5000; //Очки за переключение
 
 //для хранение картинки
 PImage coinImg;
+PImage forestBg;
+
+//2 локация
+int location = 0;
+int nextLocationScore = 600;
 
 //Уровень сложности
 int difficulty = 0;
@@ -125,6 +131,7 @@ int scoreThreshold = 600;
 void setup() {
   size(700, 300);
   coinImg = loadImage("puba.png");
+  forestBg = loadImage("cakyra.png");
 }
 
 //Масштаб мира: во сколько раз окно больше базовых 700 пикселей по ширине
@@ -205,6 +212,12 @@ void updatePlayer() {
     
     //Ускоряем анимацию лапок при увеличении уровня сложности
     stepInterval = constrain(10 - speed * 1.5, 3, 10);
+    
+    //локация
+    if (location == 0 && score >=
+    nextLocationScore) {
+      location = 1;
+    }
   }
   
   //Движение препятствий
@@ -667,15 +680,34 @@ void drawSizeBtn(String label, float x, float y, boolean active) {
   textAlign(LEFT, BASELINE);
 }
 
-void drawWorld() {
-  
+  void drawWorld() {
+  if (location == 0) {
+    drawCityBackground();
+  } else {
+    drawForestBackground();
+  }
+
+  drawGround();
+
+  if (location == 0) {
+    drawCityObstacles();
+  } else {
+    drawForestObstacles();
+  }
+}
+
+//  ГОРОД 
+
+void drawCityBackground() {
+  background(0, 50, 150);
+
   //Луна
   fill(255,255,0);
   circle(630, 50, 100);
-  
+
   stroke(0, 0, 0);
   strokeWeight(1);
-  
+
   //Дома
   fill(100);
   rect(0, 50, 100, 300);
@@ -683,7 +715,7 @@ void drawWorld() {
   rect(250, 30, 100, 300);
   rect(370, 100, 100, 300);
   rect(550, 70, 100, 300);
-  
+
   //Окна
   fill(255,255,0);
   square(20, 70, 20);
@@ -726,96 +758,184 @@ void drawWorld() {
   square(590, 170, 20);
   fill(0);
   square(590, 210, 20);
+}
 
-  //Земля (ширина мира фиксированная - 700)
-  fill(143);
-  rect(0, 250, baseW, 50);
-  
-  //Полоски на земле
-  stroke(100);
-  strokeWeight(2);
-  
-  for (int i = 0; i < baseW + 40; i = i + 40) { //40 - расстояние между полосками
-  
-    //(score * speed) - это смещение влево с той же скоростью, что и у препятствий
-    //Оператор %(остаток от деления) заставляет полоски бесконечно появляться справа, когда они уходят за левый край
-float x = (i - score * speed) % (baseW + 40);
-    
-    //Если полоска ушла в минус, вохвращаем её в плюс
-    if (x < 0) {
-      x = x + baseW + 40;
-    }
-    line(x, 260, x + 15, 270);
-  }
-  
-  stroke(0);
-  strokeWeight(1);
-  
+void drawCityObstacles() {
   //Мусорка
   fill(0, 100, 50);
   rect(trashX, 200, 100, 50);
-  
-  //Крышка от мусорки
   rect(trashX - 10, 200, 120, 10);
-  
-  //Ручки от мусорки
   square(trashX + 10, 190, 10);
   square(trashX + 80, 190, 10);
-  
-  //Полоски на мусорке
   line(trashX + 80, 240, trashX + 80, 220);
   line(trashX + 60, 240, trashX + 60, 220);
   line(trashX + 40, 240, trashX + 40, 220);
   line(trashX + 20, 240, trashX + 20, 220);
-  
-  //Дерево
+
+  //Дерево (городское)
   fill(139, 100, 50);
   quad(treeX, 240, treeX + 100, 230, treeX + 100, 250, treeX, 260);
   quad(treeX, 230, treeX + 50, 260, treeX + 40, 260, treeX, 250);
   quad(treeX + 60, 240, treeX + 110, 240, treeX + 100, 250, treeX + 50, 250);
-  
-   //Коробки
+
+  //Коробки
   fill(145, 100, 30);
   square(boxX, 230, 40);
   square(boxX + 45, 245, 25);
-  
-  //Дополнение коробки
   fill(143);
   circle(boxX + 60, 257, 8);
-  
   line(boxX + 20, 250, boxX, 230);
   line(boxX + 20, 250, boxX + 40, 230);
-  
+
   //Сушилка
   strokeWeight(3);
   line(dryerX, 260, dryerX, 220);
   line(dryerX + 70, 260, dryerX + 70, 220);
   line(dryerX, 220, dryerX + 70, 220);
-  
-  //Вещи
   strokeWeight(1);
   fill(218, 112, 214);
   quad(dryerX + 10, 220, dryerX + 20, 220, dryerX + 15, 240, dryerX + 10, 240);
-  
   fill(127, 255, 212);
   quad(dryerX + 30, 220, dryerX + 40, 220, dryerX + 30, 240, dryerX + 40, 240);
-  
   fill(240, 128, 128);
   quad(dryerX + 50, 220, dryerX + 68, 220, dryerX + 68, 245, dryerX + 50, 245);
-  
+
   //Конусы
   fill(178, 34, 34);
   triangle(coneX, 230, coneX - 10, 260, coneX + 10, 260);
   triangle(coneX + 20, 230, coneX + 10, 260, coneX + 30, 260);
-  
-  //Линии на конусах
   strokeWeight(3);
   stroke(255);
   line(coneX - 5, 245, coneX + 5, 245);
   line(coneX - 7, 250, coneX + 7, 250);
   line(coneX + 15, 245, coneX + 25, 245);
   line(coneX + 13, 250, coneX + 27, 250);
+  stroke(0);
+  strokeWeight(1);
 }
+
+//  Япония 
+
+void drawForestBackground() {
+  background(175, 238, 238);   //небо
+
+  //Луна 
+  fill(255);
+  circle(630, 50, 80);
+
+  //Сакура
+  imageMode(CORNER);            
+image(forestBg, 0, 0, width, height);
+}
+
+void drawForestObstacles() {
+  //Пень 
+  fill(120, 80, 50);
+  rect(trashX, 210, 100, 40);
+  ellipse(trashX + 50, 210, 120, 25);
+  fill(160, 120, 80);
+  ellipse(trashX + 50, 210, 90, 18);
+
+  //Куст 
+  fill(60, 179, 113);
+  circle(treeX + 20, 235, 50);
+  circle(treeX + 50, 225, 60);
+  circle(treeX + 80, 235, 55);
+  circle(treeX + 100, 240, 45);
+
+  //Камни
+  fill(130);
+  circle(boxX + 20, 248, 35);
+  circle(boxX + 55, 252, 25);
+  fill(100);
+  circle(boxX + 20, 250, 25);
+
+  //Цветочки 
+  //Цветочек 1
+  fill(255, 100, 150); // Розовый
+  circle(dryerX + 10, 235, 12);
+  circle(dryerX + 20, 235, 12);
+  circle(dryerX + 15, 228, 12);
+  circle(dryerX + 15, 242, 12);
+  fill(255, 255, 0);   // Жёлтая серединка
+  circle(dryerX + 15, 235, 8);
+  stroke(0, 150, 0);   // Зелёный стебелёк
+  strokeWeight(3);
+  line(dryerX + 15, 242, dryerX + 15, 255);
+  
+  //Цветочек 2 
+  noStroke();
+  fill(150, 100, 255); // Фиолетовый
+  circle(dryerX + 40, 245, 10);
+  circle(dryerX + 50, 245, 10);
+  circle(dryerX + 45, 238, 10);
+  circle(dryerX + 45, 252, 10);
+  fill(255, 255, 0);   // Жёлтая серединка
+  circle(dryerX + 45, 245, 6);
+  stroke(0, 150, 0);   // Зелёный стебелёк
+  strokeWeight(3);
+  line(dryerX + 45, 252, dryerX + 45, 260);
+  noStroke();          // Возвращаем как было
+  
+  //ежик
+  drawHedgehog(350, 220);
+}
+void drawHedgehog(float x, float y) {
+  // 1. Иголки (теперь они сзади, то есть справа)
+  fill(80, 60, 50);
+  triangle(x + 10, y + 5, x + 25, y - 15, x + 20, y + 15);
+  triangle(x + 20, y + 5, x + 40, y - 5,  x + 35, y + 20);
+  triangle(x + 30, y + 10, x + 45, y + 10, x + 40, y + 25);
+  
+  // Спинка
+  ellipse(x + 15, y + 15, 45, 30);
+  
+  // 2. Мордочка (слева)
+  fill(220, 180, 140);
+  ellipse(x - 10, y + 15, 30, 25);
+  
+  // 3. Носик (слева)
+  fill(0);
+  circle(x - 23, y + 12, 6);
+  
+  // 4. Глазик
+  circle(x - 10, y + 10, 4);
+  
+  // 5. Лапки
+  fill(150, 110, 80);
+  ellipse(x + 10, y + 28, 10, 8); // задняя
+  ellipse(x - 5, y + 28, 8, 6);   // передняя
+  
+  // 6. Ушко
+  fill(200, 160, 120);
+  circle(x + 2, y + 8, 8);
+}
+
+
+// ================= ЗЕМЛЯ (общая) =================
+
+void drawGround() {
+  if (location == 0) {
+    fill(143);          // земля города
+  } else {
+    fill(60, 179, 113);  // земля японии
+  }
+  rect(0, 250, baseW, 50);
+
+  stroke(100);
+  strokeWeight(2);
+  for (int i = 0; i < baseW + 40; i = i + 40) {
+    float x = (i - score * speed) % (baseW + 40);
+    if (x < 0) {
+      x = x + baseW + 40;
+    }
+    line(x, 260, x + 15, 270);
+  }
+  stroke(0);
+  strokeWeight(1);
+}
+
+
 
 void drawObject() {
   noStroke();
